@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Sigil 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            overflow: hidden;
+            touch-action: pan-y;
+            user-select: none;
+        }
+
+        #slideshow-img {
+            width: 100vw;
+            height: 100vh;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Top-left custom image name: instant show, subtle opacity fade-out */
+        #title {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.65);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+            font-family: sans-serif;
+            font-size: 18px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        #title.visible {
+            opacity: 1;
+            transition: none;
+        }
+
+        /* Bottom status badge: instant show, subtle opacity fade-out */
+        #status {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.65);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+            font-family: sans-serif;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        #status.visible {
+            opacity: 1;
+            transition: none;
+        }
+
+        #status-counter {
+            font-size: 12px;
+            opacity: 0.75;
+            border-left: 1px solid rgba(255, 255, 255, 0.25);
+            padding-left: 8px;
+            display: none;
+        }
+
+        #status-counter.visible {
+            display: inline;
+        }
+    </style>
+</head>
+<body>
+
+    <img id="slideshow-img" src="" alt="Slideshow Image">
+    <div id="title"></div>
+    <div id="status">
+        <span id="status-text"></span>
+        <span id="status-counter"></span>
+    </div>
+
+    <script>
+        const folderPath = "image/";
+
+       const slides = [
+            { file: "PLEASE HEAL ME.jpeg",title: "1. PLEASE HEAL ME"},
+	    { file: "MY BODY HEALS.jpeg",title: "2. MY BODY HEALS"},
+            { file: "TOUS LES JOURS, À TOUS POINTS DE VUE, JE VAIS DE MIEUX EN MIEUX.jpeg", title: "3. TOUS LES JOURS, À TOUS POINTS DE VUE, JE VAIS DE MIEUX EN MIEUX"},
+            { file: "LIFE FORCE.jpeg",title: "4. LIFE FORCE"},
+            { file: "REIKI.jpeg",title: "5. REIKI"},
+            { file: "POSITIF.jpeg", title: "6. POSITIF"},
+            { file: "I AM WHAT I AM AND THAT IS ENOUGH.jpeg", title: "7. I AM WHAT I AM AND THAT IS ENOUGH" },
+            { file: "GOOD HEALTH, HEAVEN, JOY, HAPPINESS, YOUTH.jpeg", title: "8. GOOD HEALTH, HEAVEN, JOY, HAPPINESS, YOUTH" },
+            { file: "I AM YOUNG, I AM STRONG, I AM HANDSOME.jpeg", title: "9. I AM YOUNG, I AM STRONG, I AM HANDSOME"},
+            { file: "I AM HEALTHY AND WHOLE.jpeg",title: "10. I AM HEALTHY AND WHOLE"},
+            { file: "MY BODY IS STRONG AND WELL.jpeg",title: "11. MY BODY IS STRONG AND WELL"},
+            { file: "LOVE AND LIBIDO.jpeg", title: "12. LOVE AND LIBIDO" }
+            { file: "RAJEUNISSEMENT (GENES).jpeg",title: "13. RAJEUNISSEMENT (GENES)"},
+            { file: "ACTIVATION & MAINTIEN DES CELLULES SOUCHES PLURIPOTENTES (GENES).jpeg",title: "14. ACTIVATION & MAINTIEN DES CELLULES SOUCHES PLURIPOTENTES (GENES)"},
+            { file: "SYSTÈME DIGESTIF & ÉNERGIE (GENES).jpeg",title: "15. SYSTÈME DIGESTIF & ÉNERGIE (GENES)"},
+	    { file: "THYROÏDE & MÉTABOLISME (GENES).jpeg",title: "16. THYROÏDE & MÉTABOLISME (GENES)"},
+            { file: "VISION & DENTS (GENES).jpeg",title: "17. VISION & DENTS (GENES)"},
+            { file: "BEAUTÉ, PEAU & CHEVEUX (GENES).jpeg",title: "18. BEAUTÉ, PEAU & CHEVEUX (GENES)"},
+            { file: "VOIES RESPIRATOIRES (NEZ, BOUCHE, GORGE, POUMONS) (GENES).jpeg",title: "20. VOIES RESPIRATOIRES (NEZ, BOUCHE, GORGE, POUMONS) (GENES)"},
+	    { file: "SYSTÈME IMMUNITAIRE & DÉFENSE CELLULAIRE (GENES).jpeg",title: "21. SYSTÈME IMMUNITAIRE & DÉFENSE CELLULAIRE (GENES)"},
+                
+ 
+           
+	  { file: "ÉMOTIONS, BONHEUR & FACULTÉS COGNITIVES (GENES).jpeg",title: "22. ÉMOTIONS, BONHEUR & FACULTÉS COGNITIVES (GENES)"},
+         { file: "FORCE PHYSIQUE, HORMONES & VITALITÉ (GENES).jpeg",title: "23. FORCE PHYSIQUE, HORMONES & VITALITÉ (GENES)"}
+         	 
+	          //{ file: "photo5.jpeg", title: "5. PEACE ENVIRONMENT"},
+           // { file: "CŒUR, RYTHME & CIRCULATION SANGUINE (GENES).jpeg",title: "17. CŒUR, RYTHME & CIRCULATION SANGUINE (GENES)"},
+        
+          
+          ];
+
+        const images = slides.map(slide => folderPath + slide.file);
+       const intervalTime = 88802.168021680216802168021680218;
+
+        // const intervalTime = 1387.5338753387533875338753387534;
+         const intervalTime = 88802.168021680216802168021680218;
+         const titleDuration = 1000;
+
+        let currentIndex = 0;
+        let timer = null;
+        let isPaused = false;
+        let statusTimeout = null;
+        let titleTimeout = null;
+
+        const imgElement = document.getElementById('slideshow-img');
+        const titleElement = document.getElementById('title');
+        const statusElement = document.getElementById('status');
+        const statusTextElement = document.getElementById('status-text');
+        const statusCounterElement = document.getElementById('status-counter');
+
+        images.forEach(src => {
+            const img = new Image();
+            img.src = src;
+        });
+
+        function hideTitle() {
+            clearTimeout(titleTimeout);
+            titleTimeout = null;
+            titleElement.classList.remove('visible');
+        }
+
+        function showImage(index, showManualTitle = false) {
+            currentIndex = (index + slides.length) % slides.length;
+            imgElement.src = images[currentIndex];
+
+            if (showManualTitle) {
+                showTitle(slides[currentIndex].title);
+            } else {
+                hideTitle();
+            }
+        }
+
+        function showTitle(text) {
+            clearTimeout(titleTimeout);
+            const label = (text || "").trim();
+            if (!label) {
+                titleElement.classList.remove("visible");
+                return;
+            }
+            titleElement.textContent = label;
+            titleElement.classList.remove("visible");
+            void titleElement.offsetWidth;
+            titleElement.classList.add("visible");
+            titleTimeout = setTimeout(() => {
+                titleElement.classList.remove("visible");
+            }, titleDuration);
+        }
+
+        function showStatus(text, showCounter = false) {
+            clearTimeout(statusTimeout);
+            statusTextElement.textContent = text;
+
+            if (showCounter && slides.length > 0) {
+                statusCounterElement.textContent = `${currentIndex + 1}/${slides.length}`;
+                statusCounterElement.classList.add("visible");
+            } else {
+                statusCounterElement.textContent = "";
+                statusCounterElement.classList.remove("visible");
+            }
+
+            statusElement.classList.remove("visible");
+            void statusElement.offsetWidth;
+            statusElement.classList.add("visible");
+            statusTimeout = setTimeout(() => {
+                statusElement.classList.remove("visible");
+            }, 1200);
+        }
+
+        function startTimer() {
+            stopTimer();
+            isPaused = false;
+            hideTitle();
+            timer = setInterval(() => {
+                showImage(currentIndex + 1, false);
+            }, intervalTime);
+        }
+
+        function stopTimer() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            isPaused = true;
+        }
+
+        function nextImageManual() {
+            stopTimer();
+            showImage(currentIndex + 1, true);
+            showStatus("Paused", true);
+        }
+
+        function prevImageManual() {
+            stopTimer();
+            showImage(currentIndex - 1, true);
+            showStatus("Paused", true);
+        }
+
+        function resumeTimer() {
+            if (isPaused) {
+                startTimer();
+                showStatus("Resumed", false);
+            }
+        }
+
+        function enterFullscreen() {
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                nextImageManual();
+            } else if (e.key === 'ArrowLeft') {
+                prevImageManual();
+            } else if (e.key === ' ' || e.code === 'Space') {
+                e.preventDefault();
+                resumeTimer();
+            }
+        });
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+        let lastTapTime = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const currentTime = new Date().getTime();
+            const swipeDistance = touchEndX - touchStartX;
+
+            if (Math.abs(swipeDistance) > 50) {
+                if (swipeDistance < 0) {
+                    nextImageManual();
+                } else {
+                    prevImageManual();
+                }
+            } else {
+                const tapLength = currentTime - lastTapTime;
+                if (tapLength > 0 && tapLength < 300) {
+                    resumeTimer();
+                    lastTapTime = 0;
+                } else {
+                    lastTapTime = currentTime;
+                }
+            }
+        }, { passive: true });
+
+        if (slides.length > 0) {
+            showImage(0, false);
+            startTimer();
+        }
+
+        window.addEventListener("click", enterFullscreen, { once: true });
+        window.addEventListener("load", () => {
+            keepScreenAwake();
+        });
+
+        let wakeLock = null;
+
+        async function keepScreenAwake() {
+            try {
+                wakeLock = await navigator.wakeLock.request("screen");
+            } catch (err) {}
+        }
+
+        document.addEventListener("visibilitychange", async () => {
+            if (wakeLock !== null && document.visibilityState === "visible") {
+                await keepScreenAwake();
+            }
+        });
+    </script>
+</body>
+</html>
