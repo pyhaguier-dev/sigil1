@@ -94,6 +94,17 @@
         #status-counter.visible {
             display: inline;
         }
+		#openTime {
+   
+ position: fixed;
+    bottom: 2px;
+    right: 5px;
+    font-size: 4px;
+    color: grey;
+    opacity: 0.7;
+
+}
+
     </style>
 </head>
 <body>
@@ -101,8 +112,10 @@
     <img id="slideshow-img" src="" alt="Slideshow Image">
     <div id="title"></div>
     <div id="status">
-        <span id="status-text"></span>
+	  <span id="status-text"></span>
         <span id="status-counter"></span>
+		<div id="openTime"></div>
+
     </div>
 
     <script>
@@ -306,6 +319,9 @@
         window.addEventListener("load", () => {
             keepScreenAwake();
         });
+const openedAt = new Date();
+    document.getElementById("openTime").textContent =
+        openedAt.toLocaleString();
 
         let wakeLock = null;
 
